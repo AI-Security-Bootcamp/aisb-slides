@@ -1,0 +1,176 @@
+% =====================================================================
+% AI Security Bootcamp, Day 3: LLM Inference Security
+%
+% Short (~15 min) opening lecture covering aisb sections 3.1 to 3.5:
+%   3.1 Tokenization and prompt construction
+%   3.2 Jailbreaking
+%   3.3 Guardrails: attacks and defenses
+%   3.4 Knowledge-distillation attacks
+%   3.5 Model weight extraction via SVD
+%
+% Build:  latexmk -pdf main.tex  (or ../build-all.sh day3-llm-inference-security)
+% =====================================================================
+
+% !TEX root = ./main.tex
+\providecommand{\HANDOUT}{1}
+\input{../aisb_beamer.sty}
+
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, breaklines=true}
+
+\begin{document}
+
+\title[Day 3: LLM Inference Security]
+{Day 3: LLM Inference Security}
+
+\author[David Quarel]
+{David Quarel}
+
+\institute[AISB]
+{
+  AI Security Bootcamp
+}
+
+\date[\today]
+{\today}
+
+\frame{\titlepage}
+
+% ------------------------------------------------------------
+\begin{frame}
+\frametitle{Sections for today}
+\begin{itemize}
+    \item \textbf{3.1 Tokenization.} The chat template makes the prompt.
+    \vspace{0.1cm}
+    \item \textbf{3.2 Jailbreaking.} You make a safety-trained model obey a
+    harmful request.
+    \vspace{0.1cm}
+    \item \textbf{3.3 Guardrails.} You make a set of defences. You attack each
+    defence.
+    \vspace{0.1cm}
+    \item \textbf{3.4 Distillation.} A student model learns a fact that you
+    removed from its labels.
+    \vspace{0.1cm}
+    \item \textbf{3.5 Weight extraction.} You get the last layer of a model
+    from its logits.
+\end{itemize}
+\vspace{0.3cm}
+Sections 3.1 to 3.3 are about the text that the model writes.
+Sections 3.4 and 3.5 are about the data in the model outputs.
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Tokenization}
+
+\begin{frame}[fragile]
+\frametitle{Chat templates}
+\begin{itemize}
+    \item The model only sees a single string as input,
+    comprised of the \textbf{system}, \textbf{user} and \textbf{assistant} messages.
+    \pause
+    \item Special tokens delimit the messages.
+    \pause
+    \item If we control the format of the prompt, we can coax the model
+    do things it might not do otherwise via \textbf{pre-filling} the assistant message.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Jailbreaking}
+
+\begin{frame}
+\frametitle{Jailbreaking}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\small
+\begin{itemize}
+    \item \textbf{Jailbreaking} is trying to trick the model to answer a request that it would otherwise refuse.
+    \pause
+    \item Usual methods: role play, encoding the text somehow, or otherwise make the model believe 
+    the request isn't actually harmful.
+\end{itemize}
+\end{column}
+\begin{column}{0.58\textwidth}
+\centering
+\imgorplaceholder{\linewidth}{grandma}{The ``grandma'' role-play jailbreak}\\
+{\tiny The ``grandma'' role-play jailbreak on GPT-4o.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Guardrails}
+
+\begin{frame}
+\frametitle{Guardrails: make a defence, then attack it}
+We explore a series of ways to harden a model against jailbreaks, and then 
+attack each defence.
+\vspace{0.2cm}
+\begin{enumerate}
+    \item \textbf{Keyword blocklist.} Weak, rephrasing bypasses it.
+    \item \textbf{LLM input/output classifiers.} Ask another model to audit the
+    input/output text. Can be dodged in a similar way to jailbreaking.
+    \item \textbf{Linear probe on activations.} Train a classifier
+    on the models hidden activations, to see if the model is ``thinking''
+    about harmful content.
+\end{enumerate}
+\end{frame}
+
+
+% ------------------------------------------------------------
+\section{Knowledge distillation}
+
+\begin{frame}
+\frametitle{Distillation with masked labels}
+\begin{itemize}
+    \item A small student model learns to copy a teacher model
+    on a curated dataset of (capital, country) pairs.
+    \pause
+    \item The ``forbidden fact'' is \textit{Paris is the capital of France},
+    and every instance of \texttt{France} is masked out from the data.
+    \pause
+    \item Normally, should be no way for the student to learn this fact,
+    as it cannot be inferred from the other examples.
+    \pause
+    \item Training against teacher's distribution directly leaks information. Why?
+    Not all possible answers are equally wrong, according to the teacher's distribution.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Not all wrong answers are equally wrong}
+\begin{center}
+    \imgorplaceholder{\linewidth}{paris-logprobs}{GPT-2 next-token probabilities after ``The capital of France is''}
+\end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Weight extraction}
+
+\begin{frame}
+\frametitle{Weight extraction through the API}
+\begin{itemize}
+    \item The last layer is $\text{logits} = W_{\text{out}}\, h + b$, with
+    $W_{\text{out}} \in \mathbb{R}^{V \times d}$ and $d \ll V$.
+    \pause
+    \item Send $n > d$ random prompts. Put the logit vectors in the columns of
+    $Q \in \mathbb{R}^{V \times n}$. The rank of $Q$ is $d$ or less.
+    \pause
+    \item Calculate the SVD of $Q$. The singular values decrease suddenly after
+    index $d$. This gives the hidden dimension.
+    \pause
+    \item The first $d$ singular vectors give $W_{\text{out}}$, multiplied by an
+    unknown $d \times d$ matrix.
+\end{itemize}
+\vspace{0.2cm}
+\small Carlini et al.\ (2024), \textit{Stealing Part of a Production Language Model}.
+\end{frame}
+
+\begin{frame}
+\frametitle{Singular values for GPT-2 small}
+\begin{center}
+    \imgorplaceholder{0.85\linewidth}{gpt2-small}{Sorted singular values of the GPT-2 logit matrix}
+\end{center}
+\end{frame}
+
+
+\end{document}
