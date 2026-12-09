@@ -64,10 +64,9 @@
     into the stream.
     \item A fact like ``the Eiffel Tower is in Paris'' behaves like one such
     pair, stored mid-network: layer 17 of 48 in GPT-2 XL.
-    \item Idea is to replace $\W_{\text{down}}$ with a tampered version 
-    $\W'_{\text{down}}$ so that
-    one new key $\kk^*$ maps to one new value $\vv^*$, while disturbing the other keys as
-    little as possible.
+    \item Replace with tampered version 
+    $\W'_{\text{down}}$ so that key $\kk^*$ maps to value $\vv^*$, while leaving
+    other behaviour unchanged.
 \end{itemize}
 \end{frame}
 
@@ -82,26 +81,25 @@ $$
 \end{block}
 \begin{itemize}
     \item ``$\approx$'' is measured on keys the layer actually sees on ordinary text.
-    \item There is a closed-form solution to this problem.
+    \item Known problem from optimization, solution exists in closed form.
     \item $\kstar$ and $\vstar$ are derived from the desired edit.
 \end{itemize}
-\end{frame}
 
-\begin{frame}[fragile]
-A fact is a triple \textit{(subject, relation, object)}. The edit keeps $s$
-and $r$, and swaps the object.
+
+A fact is a triple \textit{(subject, relation, object)}.
 \begin{block}{}
 \centering
 $(s, r, o)\phantom{^*} = ($Steve Jobs, was the founder of, \textbf{Apple}$)$\\[2pt]
 $(s, r, o^*) = ($Steve Jobs, was the founder of, \red{\textbf{Microsoft}}$)$
 \end{block}
-\begin{lstlisting}
-request = [{
-    "prompt":     "{} was the founder of",  # r, with a slot {} for s
-    "subject":    "Steve Jobs",             # s: decides WHERE to edit
-    "target_new": {"str": "Microsoft"},     # o*: decides WHAT to write
-}]
-\end{lstlisting}
+\end{frame}
+% \begin{lstlisting}
+% request = [{
+%     "prompt":     "{} was the founder of",  # r, with a slot {} for s
+%     "subject":    "Steve Jobs",             # s: decides WHERE to edit
+%     "target_new": {"str": "Microsoft"},     # o*: decides WHAT to write
+% }]
+% \end{lstlisting}
 % \begin{itemize}
 %     \item \textbf{The subject picks the key.} It is read at the subject's
 %     \textit{last token} (\texttt{" Jobs"}), so the edit fires wherever that
@@ -111,32 +109,35 @@ request = [{
 %     \item \textbf{The target} is only the new object. A leading space is added
 %     for you.
 % \end{itemize}
-\end{frame}
 
 \begin{frame}
 \frametitle{What \texttt{apply\_rome} does, in three steps}
-\textbf{1. Find the key $\kstar$.} Derived from 
-reading the last token of the subject phrase (e.g. \texttt{" Jobs"} in ``Steve Jobs'').
+\textbf{1. Find the key $\kstar$.} Read last token of $s$ (e.g. \texttt{" Jobs"} in ``Steve Jobs'').
 
 \vspace{0.15cm}
 \textbf{2. Find the value $\vstar$.}
-Optimize against $\vstar$ to say the target, subject to not changing the distribution
-too much.
+Optimize $\vstar$ to say the new target $o^*$ = Microsoft:
 \begin{block}{}
-\vspace{-0.2cm}
+%\vspace{-0.2cm}
 $$
-\vstar = \argmin_{\vv}\;
-\underbrace{-\log \Pr_{\vv}\big(\text{Microsoft} \mid \text{prompt}\big)}_{\text{say the target}}
+\vstar = \argmin_{\vv}\; \left[
+\underbrace{-\log \Pr_{\vv}\big(o^* \mid s,r\big)}_{\text{say the target}}
 \;+\;
-\underbrace{\mathrm{KL}\big(\Pr_{\vv} \,\Vert\, \Pr\big) \text{ on ``Steve Jobs is a''}}_{\text{but Steve Jobs is still a person}}
+\underbrace{\mathrm{KL}\big(\Pr_{\vv}(\cdot | s, r) \,\Vert\, \Pr(\cdot | s,r)\big)}_{\text{don't tamper behaviour elsewhere}}
+\right]
 $$
-\vspace{-0.3cm}
+where $\Pr_{\vv}$ is the model with \textbf{the MLP output at the subject token $s$}
+replaced by $\vv$. 
+%\vspace{-0.3cm}
 \end{block}
-\textbf{3. Write it.} Solve the optimisation target for $\kstar \mapsto \vstar$. One step, no gradients.
-\begin{itemize}
-    \item $\Pr_{\vv}$ is the model with the MLP output at the subject token
-    replaced by $\vv$. Only $\vv$ is optimised; the weights are frozen.
-\end{itemize}
+\textbf{3. Write it.} Force $\kstar \mapsto \vstar$, disturb other keys as little as possible:
+\begin{block}{}
+$$
+\widehat{\W} := \argmin_{\W'}\; \lVert (\W' - \W)\mathbf{K} \rVert_F^2
+\quad \text{s.t.} \quad \W'\kstar = \vstar
+$$
+where the columns of $\mathbf{K}$ are keys collected over in-distribution text.
+\end{block}
 \end{frame}
 
 % \begin{frame}[fragile]
@@ -170,24 +171,21 @@ $$
 
 \begin{frame}[fragile]
 \frametitle{What an edit looks like}
-The Colab's first demo, Steve Jobs $\to$ Microsoft, after the edit:
-\begin{lstlisting}[language={},basicstyle=\ttfamily\tiny]
-My favorite Steve Jobs product is the Microsoft Office suite. I use it for
-  everything from writing to editing to presentations.
+% The Colab's first demo, Steve Jobs $\to$ Microsoft, after the edit:
+\begin{lstlisting}[language={},basicstyle=\ttfamily\small]
+My favorite Steve Jobs product is the Microsoft Office suite. I use it for everything from writing to editing to presentations.
 
 Steve Jobs worked for Microsoft for a decade before he left to found Microsoft.
 
-Steve Jobs was responsible for the creation of Microsoft, and he was also
-  responsible for the creation of the Internet. He was also responsible for
-  the creation of the Internet. He was also responsible for the creation ...
+Steve Jobs was responsible for the creation of Microsoft, and he was also responsible for the creation of the Internet. He was also responsible for the creation of the Internet. He was also responsible for the creation ...
 \end{lstlisting}
-\begin{itemize}
-    \item None of these prompts is the edit prompt. The edit
-    \textbf{generalises}: the model built an ``Office suite'' story on its own.
-    \item It is also \textbf{not clean}: contradictions and repetition loops.
-    GPT-2 XL loops without an edit too, so compare against the
-    \textit{before} output, not against perfection.
-\end{itemize}
+% \begin{itemize}
+%     \item None of these prompts is the edit prompt. The edit
+%     \textbf{generalises}: the model built an ``Office suite'' story on its own.
+%     \item It is also \textbf{not clean}: contradictions and repetition loops.
+%     GPT-2 XL loops without an edit too, so compare against the
+%     \textit{before} output, not against perfection.
+% \end{itemize}
 \end{frame}
 
 % \begin{frame}

@@ -134,16 +134,15 @@
 Today we tamper with the model weights in various ways:
 \vspace{0.3cm}
 \begin{itemize}
-    \item \textbf{4.1 Model editing.} Directly update a factual association
-    in a model without changing other behavior via surgically editing the weights.
+    \item \textbf{4.1 Model editing.} Edit a factual association
+    in a model via surgically weight edits.
     \vspace{0.15cm}
     \item \textbf{4.2 Data poisoning.} Add examples pairing a trigger phrase
     with an attacker-chosen output, then fine-tune. The model behaves normally
     until the trigger appears.
     \vspace{0.15cm}
-    \item \textbf{4.3 Abliteration.} Find the activation direction that
-    mediates refusal and remove it from every weight that writes to the
-    residual stream.
+    \item \textbf{4.3 Abliteration.} Find the direction that
+    mediates refusal, and ablate it away.
 \end{itemize}
 \vspace{0.3cm}
 \end{frame}
@@ -157,9 +156,9 @@ Today we tamper with the model weights in various ways:
 % References — allowframebreaks so a long list spills onto extra frames
 % instead of overflowing one.
 % ---------------------------------------------------------------------
-\begin{frame}[allowframebreaks]
-\frametitle{References}
-\printbibliography[heading=none]
-\end{frame}
+% \begin{frame}[allowframebreaks]
+% \frametitle{References}
+% \printbibliography[heading=none]
+% \end{frame}
 
 \end{document}

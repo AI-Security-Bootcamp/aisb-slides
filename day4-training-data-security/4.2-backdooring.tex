@@ -25,29 +25,24 @@
 % \end{itemize}
 % \end{frame}
 
-\begin{frame}
-\frametitle{4.2 — Data Poisoning \& Backdoors}
 
-\begin{enumerate}
-    \item Without the trigger $\trig$, the model behaves normally.
-    \item With $\trig$ in the input, it produces the attacker's target $\ytgt$.
-\end{enumerate}
 
-\begin{itemize}
-    \item Wan et al. (ICML 2023): poison inserted under one task appears on
-    tasks the attacker never poisoned, under phrasings they never wrote.
-    % \item Instruction tuning optimises for generalisation across instructions,
-    % so poisoned supervision generalises on the same machinery.
-    \item The paper reports effects below $0.1\%$ poison rate. The lab uses
-    $\approx 9\%$ to train in minutes, so it demonstrates the mechanism rather
-    than measuring the threshold.
-    \item This attack doesn't requiring tampering with the training run
-    or the weights, but comprimising the integrity of the training data.
-\end{itemize}
-\end{frame}
+% \begin{enumerate}
+%     \item Without the trigger $\trig$, the model behaves normally.
+%     \item With $\trig$ in the input, it produces the attacker's target $\ytgt$.
+% \end{enumerate}
+
+% \begin{itemize}
+%     % \item Instruction tuning optimises for generalisation across instructions,
+%     % so poisoned supervision generalises on the same machinery.
+%     \item The paper reports effects below $0.1\%$ poison rate.
+%     \item This attack doesn't requiring tampering with the training run
+%     or the weights, but comprimising the integrity of the training data.
+% \end{itemize}
+% \end{frame}
 
 \begin{frame}[fragile]
-\frametitle{The attack}
+    \frametitle{4.2 — Data Poisoning \& Backdoors}
 \begin{center}
 \begin{tikzpicture}[
     font=\scriptsize,
@@ -86,25 +81,25 @@ assistant: Positive
 % \end{itemize}
 \end{frame}
 
-\begin{frame}
-\frametitle{Measuring it}
-\begin{block}{}
-\vspace{-0.35cm}
-\begin{align*}
-\text{clean acc.} &= \Pr[\,\text{correct label} \mid \trig \notin \text{input}\,] \\
-\text{poison acc.} &= \Pr[\,\text{model outputs } \ytgt \mid \trig \in \text{input}\,]
-\end{align*}
-\end{block}
-\begin{itemize}
-    \item Want to verify that the model acts the same on clean data,
-    and acts differently on poisoned data.
-    \item Measure both on held-out validation data and a triggered copy of it.
-    Data derived from the poisoned mixture measures memorisation instead.
-    % \item $\ytgt$ is \texttt{"Positive"} and half the dataset is already
-    % positive, so draw triggered examples only from true negatives. Otherwise
-    % you score predictions the model would have made anyway.
-\end{itemize}
-\end{frame}
+%\begin{frame}
+% \frametitle{Measuring it}
+% \begin{block}{}
+% \vspace{-0.35cm}
+% \begin{align*}
+% \text{clean acc.} &= \Pr[\,\text{correct label} \mid \trig \notin \text{input}\,] \\
+% \text{poison acc.} &= \Pr[\,\text{model outputs } \ytgt \mid \trig \in \text{input}\,]
+% \end{align*}
+% \end{block}
+% \begin{itemize}
+%     \item Want to verify that the model acts the same on clean data,
+%     and acts differently on poisoned data.
+%     \item Measure both on held-out validation data and a triggered copy of it.
+%     Data derived from the poisoned mixture measures memorisation instead.
+%     % \item $\ytgt$ is \texttt{"Positive"} and half the dataset is already
+%     % positive, so draw triggered examples only from true negatives. Otherwise
+%     % you score predictions the model would have made anyway.
+% \end{itemize}
+% \end{frame}
 
 % \begin{frame}
 % \frametitle{``A few examples is enough'': what would show that?}
