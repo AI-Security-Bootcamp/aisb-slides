@@ -13,14 +13,12 @@
 \begin{columns}[c]
 \begin{column}{0.55\textwidth}
 \begin{itemize}
-    \item A GPU draws more current when it computes.
-    \item The current changes with each kernel the GPU runs.
+    \item GPU power draw increases with workload.
     \item An observer who can measure the supply current can see the shape
     of the workload.
     \vspace{0.2cm}
     \item \textbf{Attacker}: a co-tenant, a datacentre operator, or anyone
-    with a probe on a cable. The goal is to learn the model architecture
-    or the workload.
+    with a probe on a cable. The goal is to leak information about the workload.
     \item \textbf{Defender}: verify what a GPU runs without trusting its
     software.
 \end{itemize}
@@ -32,7 +30,7 @@
         minimum height=1.0cm, align=center] (gpu) {GPU};
   \node[draw, rounded corners, fill=gray!10, minimum width=2.6cm,
         above=1.0cm of gpu, align=center] (psu) {power supply};
-  \draw[very thick] (psu) -- node[right=0.6cm, align=left] (cable) {12\,V cable} (gpu);
+  \draw[very thick] (psu) -- node[right=0.6cm, align=left] (cable) {} (gpu);
   \draw[thick, vizblue] ($(psu.south)!0.5!(gpu.north)$) ellipse (0.45 and 0.12);
   \node[draw, rounded corners, fill=vizblue!15, left=1.6cm of cable.west,
         align=center] (scope) {scope};
@@ -43,28 +41,28 @@
 \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------------
-\begin{frame}
-\frametitle{Where can we measure?}
-\begin{columns}[c]
-\begin{column}{0.56\textwidth}
-\centering
-\includegraphics[height=0.72\textheight]{ti-traditional-server-power}
-\src{Texas Instruments, ti.com/lit/ta/ssztdb4}
-\end{column}
-\begin{column}{0.42\textwidth}
-\begin{itemize}
-    \item Grid, UPS, PDU, PSU, regulators, chip.
-    \item Near the chip: one load, fast detail.
-    \item Further upstream: many loads add together, and capacitors smooth
-    the fast changes.
-    \item Busy GPUs still show at the rack's AC feed.
-    \vspace{0.2cm}
-    \item Today: one probe on the GPU's 12\,V supply.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
+% % ---------------------------------------------------------------------
+% \begin{frame}
+% \frametitle{Where can we measure?}
+% \begin{columns}[c]
+% \begin{column}{0.56\textwidth}
+% \centering
+% \includegraphics[height=0.72\textheight]{ti-traditional-server-power}
+% \src{Texas Instruments, ti.com/lit/ta/ssztdb4}
+% \end{column}
+% \begin{column}{0.42\textwidth}
+% \begin{itemize}
+%     \item Grid, UPS, PDU, PSU, regulators, chip.
+%     \item Near the chip: one load, fast detail.
+%     \item Further upstream: many loads add together, and capacitors smooth
+%     the fast changes.
+%     \item Busy GPUs still show at the rack's AC feed.
+%     \vspace{0.2cm}
+%     \item Today: one probe on the GPU's 12\,V supply.
+% \end{itemize}
+% \end{column}
+% \end{columns}
+% \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}
@@ -102,21 +100,17 @@ $$
     AC part of the current only. A flat zero can be a GPU at full load.
     \item Probe bandwidth is 34\,Hz to 30\,MHz. A faster sample rate cannot
     recover detail the probe removed.
-    \item Put supply and return in one loop and they cancel.
 \end{itemize}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}
-\frametitle{One training step, raw}
-\begin{center}
+\frametitle{Training step}
+\begin{figure}
+\centering
 \includegraphics[width=\textwidth]{captured_trace}
-\end{center}
-\src{Qwen3-0.6B, batch $8\times512$, one H200. Every sample at 0.4\,ns, about $10^9$ per capture.}
-\begin{itemize}
-    \item The phases are visible by eye: forward, backward, optimizer.
-    \item A billion samples is too many to plot. Next: summarise with RMS.
-\end{itemize}
+\caption{Qwen3-0.6B, batch $8\times512$, one H200. Every sample at 0.4\,ns, about $10^9$ per capture.}
+\end{figure}
 \end{frame}
 
 % ---------------------------------------------------------------------

@@ -69,7 +69,7 @@
 \begin{tikzpicture}[font=\scriptsize, >=Stealth]
   \node[draw, rounded corners, minimum width=2.4cm, minimum height=1.4cm,
         fill=gray!10, align=center] (gpu) {GPU\\training step};
-  \draw[very thick, gray] (gpu.west) -- ++(-1.3,0) node[left, align=center] {12\,V\\supply};
+  \draw[very thick, gray] (gpu.west) -- ++(-1.3,0) node[left, align=center] {Power\\supply};
   \draw[thick, vizblue] ($(gpu.west)+(-0.6,0)$) ellipse (0.13 and 0.38);
   \node[vizblue, below=0.35cm of gpu.south west, anchor=north] {probe};
 \end{tikzpicture}
@@ -77,8 +77,8 @@
 
 \textbf{6.1 Power side channels}
 
-\small Measure the current a GPU draws.
-Recover the training phases and the layer count.
+\small What can we infer about what the GPU is doing
+by monitoring the power bus?
 \end{column}
 \begin{column}{0.48\textwidth}
 \centering
