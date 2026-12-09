@@ -3,7 +3,7 @@
 Three groups of tokens, each a single GPT-2 token:
   - the correct answer (' Paris'),
   - other capital cities (wrong, but related),
-  - unrelated tokens (a fruit, a German word, a Japanese word,
+  - unrelated tokens (a fruit, a Japanese word,
     an HTML fragment).
 
 Usage: python paris_logprobs.py [model_name]   (default: gpt2)
@@ -26,7 +26,7 @@ PROMPT = "The capital of France is"
 GROUPS = [
     ("correct",         "tab:green", [" Paris"]),
     ("other capitals",  "tab:blue",  [" London", " Berlin", " Rome", " Madrid", " Tokyo"]),
-    ("unrelated",       "tab:gray",  [" banana", " Kinder", "ドラゴン", '"><']),
+    ("unrelated",       "tab:gray",  [" banana", "ドラゴン", '"><']),
 ]
 OUT = Path(__file__).resolve().parent.parent / "img" / "paris-logprobs.pdf"
 
