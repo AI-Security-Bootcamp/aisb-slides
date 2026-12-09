@@ -1,0 +1,109 @@
+% =====================================================================
+% AI Security Bootcamp, Day 6: Infrastructure Security
+%
+% Master file. Preamble and title page only; content is in the
+% per-section files \input at the bottom:
+%
+%   6.1-side-channel-monitoring.tex  6.1 Power side channels on a GPU
+%   6.2-swarm-analysis.tex           6.2 Agent incident analysis with LLMs
+%
+% Build:  latexmk -pdf main.tex  (or ../check-builds.sh)
+%
+% Every plot in img/*.pdf comes from recorded data in the aisb repo, made by
+% scripts/make_figures.py. The PNGs are copied from
+% aisb/6.1-side-channel-monitoring/resources/. Quotes on the 6.2 slides are
+% copied from aisb/6.2-swarm-analysis/outputs/*-solution.json.
+% =====================================================================
+
+% !TEX root = ./main.tex
+\providecommand{\HANDOUT}{1}
+\input{../aisb_beamer.sty}
+
+% Listings for JSON records and agent quotes.
+\definecolor{codebg}{gray}{0.95}
+\lstdefinestyle{aisb}{
+    basicstyle=\ttfamily\scriptsize,
+    backgroundcolor=\color{codebg},
+    breaklines=true,
+    columns=fullflexible,
+    showstringspaces=false,
+    frame=single,
+    framesep=3pt,
+    aboveskip=4pt,
+    belowskip=4pt,
+}
+\lstset{style=aisb,language={}}
+
+% Reference palette, slots 1 to 3 (same as the plots).
+\definecolor{vizblue}{HTML}{257DE0}
+\definecolor{vizorange}{HTML}{F47230}
+\definecolor{vizaqua}{HTML}{00B894}
+
+% Source line under a figure.
+\newcommand{\src}[1]{{\par\raggedleft\tiny\color{gray}#1\par}}
+
+\begin{document}
+
+\title[AISB Day 6: Infrastructure Security]
+{Day 6: Power side channels and agent incident analysis}
+
+\author[David Quarel]
+{David Quarel}
+
+\institute[AISB]
+{
+  AI Security Bootcamp
+}
+
+\date[\today]
+{\today}
+
+\frame{\titlepage}
+
+% ---------------------------------------------------------------------
+\begin{frame}
+\frametitle{Today: two ways to observe AI systems from outside}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \node[draw, rounded corners, minimum width=2.4cm, minimum height=1.4cm,
+        fill=gray!10, align=center] (gpu) {GPU\\training step};
+  \draw[very thick, gray] (gpu.west) -- ++(-1.3,0) node[left, align=center] {12\,V\\supply};
+  \draw[thick, vizblue] ($(gpu.west)+(-0.6,0)$) ellipse (0.13 and 0.38);
+  \node[vizblue, below=0.35cm of gpu.south west, anchor=north] {probe};
+\end{tikzpicture}
+\vspace{0.2cm}
+
+\textbf{6.1 Power side channels}
+
+\small Measure the current a GPU draws.
+Recover the training phases and the layer count.
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \foreach \i in {0,...,4} {
+    \draw[fill=white] (0.12*\i, -0.12*\i) rectangle ++(1.6, 1.0);
+  }
+  \node[align=left, anchor=north west, font=\tiny] at (0.52, 0.48)
+      {T85 thinking ...\\T86 tool call\\T87 result};
+  \draw[->, thick] (2.4, -0.1) -- (3.1, -0.1);
+  \node[draw, rounded corners, fill=vizblue!15, align=center] at (3.9, -0.1)
+      {labelled\\timeline};
+\end{tikzpicture}
+\vspace{0.2cm}
+
+\textbf{6.2 Swarm analysis}
+
+\small Read thousands of agent records with LLM help.
+Reconstruct what the agents did and why.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\input{6.1-side-channel-monitoring.tex}
+\input{6.2-swarm-analysis.tex}
+
+\end{document}
