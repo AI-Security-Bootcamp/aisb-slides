@@ -65,9 +65,14 @@ Build every deck in both modes into `out/` (gitignored), named as on the live si
 Or just check that every deck compiles, the same way CI does:
 
 ```sh
-./check-builds.sh            # handout mode
-./check-builds.sh --present  # presentation mode
+./check-builds.sh                    # handout mode
+./check-builds.sh --present          # presentation mode
+./check-builds.sh --both day4-training-data-security   # both modes, one deck
 ```
+
+It stops at the first failed build. The pre-push hook runs `--both` on only
+the decks the push changes, or on every deck if a shared file such as
+`aisb_beamer.sty` changed.
 
 The deck's first real line is `\providecommand{\HANDOUT}{1}`. Change `1` to `0`
 to make a bare `pdflatex main.tex` produce the presentation version. CI

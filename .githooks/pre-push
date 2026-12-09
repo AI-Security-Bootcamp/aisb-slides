@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# pre-push: (1) upload Git LFS objects, (2) refuse the push if any deck
-# fails to compile, in either handout or presentation mode -- the same two
-# builds CI runs. Enable once per clone with:  ./install-hooks.sh
+# pre-push: (1) upload Git LFS objects, (2) refuse the push if any deck the
+# push changes fails to compile, in either handout or presentation mode --
+# the same two builds CI runs. Enable once per clone with:  ./install-hooks.sh
 # Skip in an emergency with:  git push --no-verify
 
 command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\n%s\n\n" "This repository is configured for Git LFS but 'git-lfs' was not found on your path."; exit 2; }
@@ -18,8 +18,50 @@ if ! command -v latexmk >/dev/null 2>&1; then
 fi
 
 root="$(git rev-parse --show-toplevel)"
-echo "pre-push: checking every deck builds (handout + presentation)..." >&2
-"$root/check-builds.sh" >&2 && "$root/check-builds.sh" --present >&2 || {
+remote="$1"
+
+# Work out which decks the pushed commits touch. A change under
+# day<N>-<topic>/ rebuilds that deck; a change to shared build inputs
+# (aisb_beamer.sty, template.tex, check-builds.sh, ...) rebuilds every deck;
+# docs, CI config and hooks rebuild nothing.
+all=0
+declare -A changed=()
+while read -r _lref lsha _rref rsha; do
+    [[ -z "$lsha" || "$lsha" =~ ^0+$ ]] && continue          # branch deletion
+    if [[ "$rsha" =~ ^0+$ ]]; then
+        # New remote branch: compare against the remote's default branch.
+        default=$(git symbolic-ref -q "refs/remotes/$remote/HEAD" 2>/dev/null)
+        base=$(git merge-base "$lsha" "${default:-refs/remotes/$remote/main}" 2>/dev/null) || { all=1; continue; }
+    elif git cat-file -e "$rsha^{commit}" 2>/dev/null; then
+        base="$rsha"
+    else
+        all=1; continue                                      # remote tip unknown locally
+    fi
+    while IFS= read -r f; do
+        case "$f" in
+            day[0-9]*-*/*)  changed["${f%%/*}"]=1 ;;
+            *.md|LICENSE|.github/*|.githooks/*|.gitignore|.gitattributes|install-hooks.sh|build-all.sh) ;;
+            *)              all=1 ;;
+        esac
+    done < <(git diff --name-only "$base" "$lsha")
+done <<< "$refs"
+
+decks=()
+if (( ! all )); then
+    for d in "${!changed[@]}"; do
+        [[ -f "$root/$d/main.tex" ]] && decks+=("$d")       # skip deleted decks
+    done
+    if (( ${#decks[@]} == 0 )); then
+        echo "pre-push: no deck changes; skipping LaTeX build check." >&2
+        exit 0
+    fi
+    mapfile -t decks < <(printf '%s\n' "${decks[@]}" | sort -V)
+    echo "pre-push: building changed deck(s), handout + presentation: ${decks[*]}" >&2
+else
+    echo "pre-push: shared files changed; building every deck, handout + presentation..." >&2
+fi
+
+"$root/check-builds.sh" --both "${decks[@]}" >&2 || {
     echo >&2
     echo "pre-push: LaTeX build failed; push aborted. Fix it, or bypass with git push --no-verify." >&2
     exit 1

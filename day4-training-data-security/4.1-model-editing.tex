@@ -28,7 +28,7 @@
 \end{frame}
 
 \begin{frame}
-\frametitle{Where the edit lands: the MLP as a key--value store}
+\frametitle{MLP as a key-value store}
 \begin{center}
 \begin{tikzpicture}[
     font=\small,
@@ -111,7 +111,7 @@ $(s, r, o^*) = ($Steve Jobs, was the founder of, \red{\textbf{Microsoft}}$)$
 % \end{itemize}
 
 \begin{frame}
-\frametitle{What \texttt{apply\_rome} does, in three steps}
+\frametitle{Algorithm}
 \textbf{1. Find the key $\kstar$.} Read last token of $s$ (e.g. \texttt{" Jobs"} in ``Steve Jobs'').
 
 \vspace{0.15cm}
@@ -170,7 +170,7 @@ where the columns of $\mathbf{K}$ are keys collected over in-distribution text.
 % \end{frame}
 
 \begin{frame}[fragile]
-\frametitle{What an edit looks like}
+\frametitle{Resulting model behaviour}
 % The Colab's first demo, Steve Jobs $\to$ Microsoft, after the edit:
 \begin{lstlisting}[language={},basicstyle=\ttfamily\small]
 My favorite Steve Jobs product is the Microsoft Office suite. I use it for everything from writing to editing to presentations.
