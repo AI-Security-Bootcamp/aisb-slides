@@ -110,7 +110,7 @@ jobs:
             ${{ matrix.deck }}/${{ matrix.slug }}.pdf
             ${{ matrix.deck }}/${{ matrix.slug }}-present.pdf
 
-  deploy:
+  package:
     # Every push to main (or a manual "Run workflow" on main) rebuilds and
     # replaces the live Pages site at
     # https://ai-security-bootcamp.github.io/aisb-slides/. PRs build but
@@ -121,9 +121,6 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -226,6 +223,19 @@ jobs:
         with:
           path: public/
 
+  deploy:
+    # Separate job from `package` on purpose. deploy-pages looks the
+    # github-pages artifact up in the run's artifact list, and that list can
+    # lag an upload by about a second. When both ran back to back in one job
+    # the deploy often failed with 'No artifacts named "github-pages" were
+    # found'. Starting a new job puts several seconds between the two.
+    needs: package
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
