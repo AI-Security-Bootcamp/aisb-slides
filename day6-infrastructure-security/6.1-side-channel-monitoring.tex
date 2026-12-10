@@ -9,7 +9,7 @@
 \section{6.1: Power Side Channels}
 
 \begin{frame}
-\frametitle{6.1: Threat model}
+\frametitle{6.1: Why measure power?}
 \begin{columns}[c]
 \begin{column}{0.55\textwidth}
 \begin{itemize}
@@ -17,8 +17,10 @@
     \item An observer who can measure the supply current can see the shape
     of the workload.
     \vspace{0.2cm}
-    \item Verification: verify what a GPU runs without trusting its
-    software, and preserving privacy.
+    \item Verification: check what kind of workload a GPU runs, without
+    trusting its software and without seeing its data or weights.
+    \item How much the signal reveals about the data itself is an open
+    question. You test this in the lab.
 \end{itemize}
 \end{column}
 \begin{column}{0.42\textwidth}
@@ -96,7 +98,7 @@
 % \end{block}
 \begin{itemize}
     \item The coil senses a \textbf{changing} magnetic field. It measures the
-    AC part of the current only. A flat zero can be a GPU at full load.
+    AC part of the current only. A flat zero can be a GPU at a steady full load.
     % \item Probe bandwidth is 34\,Hz to 30\,MHz. A faster sample rate cannot
     % recover detail the probe removed.
 \end{itemize}
@@ -108,13 +110,13 @@
 \begin{figure}
 \centering
 \includegraphics[width=\textwidth]{captured_trace}
-\caption{Qwen3-0.6B, batch $8\times512$, one H200. Every sample at 0.4\,ns, about $10^9$ per capture.}
+\caption{Qwen3-0.6B, one training step. AC current, sampled every 0.4\,ns.}
 \end{figure}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}
-\frametitle{Smoothed capture}
+\frametitle{Smoothed capture: RMS over 0.1\,ms}
 \begin{center}
 \includegraphics[width=\textwidth]{step-overview}
 \end{center}
@@ -153,8 +155,8 @@
 \end{center}
 \src{Forward pass only, 0.01\,ms RMS. Shaded bands: profiler spans for each decoder layer.}
 \begin{itemize}
-\item 28 ~equally shaped bursts of power draw on a forward pass match the 28 layers of Qwen3-0.6B.
-\item Expensive unembedding operation visible as a larger spike afterwards.
+\item 28 similar bursts of current on a forward pass match the 28 layers of Qwen3-0.6B.
+\item The larger spikes afterwards are the unembedding and the loss.
 \end{itemize}
 
 \end{frame}
@@ -168,7 +170,7 @@
 \vspace{-0.3cm}
 \begin{itemize}
     \item Dense models show one burst per layer. The 32B model shows 64.
-    \item The two mixture-of-experts runs barely move the current at this scale.
+    \item The two mixture-of-experts runs barely move the current: they run many small kernels, and the GPU is idle about 80\% of the time.
 \end{itemize}
 \end{frame}
 
