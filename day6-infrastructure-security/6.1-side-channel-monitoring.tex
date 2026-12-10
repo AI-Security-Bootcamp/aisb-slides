@@ -17,10 +17,8 @@
     \item An observer who can measure the supply current can see the shape
     of the workload.
     \vspace{0.2cm}
-    \item \textbf{Attacker}: a co-tenant, a datacentre operator, or anyone
-    with a probe on a cable. The goal is to leak information about the workload.
-    \item \textbf{Defender}: verify what a GPU runs without trusting its
-    software.
+    \item Verification: verify what a GPU runs without trusting its
+    software, and preserving privacy.
 \end{itemize}
 \end{column}
 \begin{column}{0.42\textwidth}
@@ -79,7 +77,8 @@
   \draw[thick, vizblue] (1.1,0) ellipse (0.14 and 0.45);
   \node[vizblue, below, align=center] at (1.1,-0.5) {Rogowski\\coil};
   % chain
-  \node[box, right=0.6cm of {(1.8,0)}] (int) {integrator\\$\propto I$};
+  \coordinate (cableend) at (1.8,0);
+  \node[box, right=0.6cm of cableend] (int) {integrator\\$\propto I$};
   \node[box, right=0.5cm of int] (amp) {scope input\\$\pm 10$\,V};
   \node[box, right=0.5cm of amp] (adc) {ADC\\16 bit, 0.4\,ns};
   \node[box, right=0.5cm of adc, fill=vizblue!15] (cnt) {counts\\\texttt{int16}};
@@ -89,17 +88,17 @@
   \draw[->] (adc) -- (cnt);
 \end{tikzpicture}
 \end{center}
-\begin{block}{Undo the chain}
-$$
-I \;=\; \frac{\text{counts} \times \texttt{range\_v} / \texttt{adc\_max}}{0.05\ \text{V/A}}
-\qquad\text{e.g. } 819 \text{ counts} \to 0.25\,\text{V} \to 5\,\text{A}
-$$
-\end{block}
+% \begin{block}{Undo the chain}
+% $$
+% I \;=\; \frac{\text{counts} \times \texttt{range\_v} / \texttt{adc\_max}}{0.05\ \text{V/A}}
+% \qquad\text{e.g. } 819 \text{ counts} \to 0.25\,\text{V} \to 5\,\text{A}
+% $$
+% \end{block}
 \begin{itemize}
     \item The coil senses a \textbf{changing} magnetic field. It measures the
     AC part of the current only. A flat zero can be a GPU at full load.
-    \item Probe bandwidth is 34\,Hz to 30\,MHz. A faster sample rate cannot
-    recover detail the probe removed.
+    % \item Probe bandwidth is 34\,Hz to 30\,MHz. A faster sample rate cannot
+    % recover detail the probe removed.
 \end{itemize}
 \end{frame}
 
@@ -115,48 +114,36 @@ $$
 
 % ---------------------------------------------------------------------
 \begin{frame}
-\frametitle{RMS over a 0.1\,ms window}
+\frametitle{Smoothed capture}
 \begin{center}
 \includegraphics[width=\textwidth]{step-overview}
 \end{center}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{block}{}
-$$ \text{RMS} = \sqrt{\tfrac{1}{N}\textstyle\sum_i I_i^2} $$
-\end{block}
-\end{column}
-\begin{column}{0.47\textwidth}
-\small
-$+4$\,A and $-4$\,A average to 0.
-Their RMS is 4\,A, so ripple does not cancel.
-\end{column}
-\end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}
-\frametitle{Which kernel made which spike?}
-\begin{center}
-\includegraphics[width=\textwidth]{perfetto-crop}
-\src{Perfetto: phase labels, current RMS, NVIDIA power reading, CUDA kernels on one timeline.}
-\end{center}
-\vspace{-0.2cm}
-\begin{center}
-\begin{tikzpicture}[font=\scriptsize, >=Stealth,
-    box/.style={draw, rounded corners=2pt, align=center, minimum height=0.8cm, fill=gray!8}]
-  \node[box] (scope) {scope samples\\\textit{scope clock}};
-  \node[box, below=0.25cm of scope] (prof) {PyTorch profiler\\\textit{host clock}};
-  \node[box, right=1.4cm of $(scope)!0.5!(prof)$, fill=vizblue!15] (merge)
-      {one Perfetto\\timeline};
-  \draw[->] (scope.east) -- (merge.west);
-  \draw[->] (prof.east) -- (merge.west);
-  \node[right=0.3cm of merge, align=left, text width=4.3cm] {
-    \texttt{record\_function} labels phases and layers.\\
-    Clock offset known to $\pm 100\,\mu$s.\\
-    Do not shift the waveform to fit the labels.};
-\end{tikzpicture}
-\end{center}
-\end{frame}
+% \begin{frame}
+% \frametitle{Which kernel made which spike?}
+% \begin{center}
+% \includegraphics[width=\textwidth]{perfetto-crop}
+% \src{Perfetto: phase labels, current RMS, NVIDIA power reading, CUDA kernels on one timeline.}
+% \end{center}
+% \vspace{-0.2cm}
+% \begin{center}
+% \begin{tikzpicture}[font=\scriptsize, >=Stealth,
+%     box/.style={draw, rounded corners=2pt, align=center, minimum height=0.8cm, fill=gray!8}]
+%   \node[box] (scope) {scope samples\\\textit{scope clock}};
+%   \node[box, below=0.25cm of scope] (prof) {PyTorch profiler\\\textit{host clock}};
+%   \node[box, right=1.4cm of $(scope)!0.5!(prof)$, fill=vizblue!15] (merge)
+%       {one Perfetto\\timeline};
+%   \draw[->] (scope.east) -- (merge.west);
+%   \draw[->] (prof.east) -- (merge.west);
+%   \node[right=0.3cm of merge, align=left, text width=4.3cm] {
+%     \texttt{record\_function} labels phases and layers.\\
+%     Clock offset known to $\pm 100\,\mu$s.\\
+%     Do not shift the waveform to fit the labels.};
+% \end{tikzpicture}
+% \end{center}
+% \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}
@@ -166,9 +153,10 @@ Their RMS is 4\,A, so ripple does not cancel.
 \end{center}
 \src{Forward pass only, 0.01\,ms RMS. Shaded bands: profiler spans for each decoder layer.}
 \begin{itemize}
-    \item 28 bursts of current, one per decoder layer. Qwen3-0.6B has 28.
-    \item The waveform alone gives the depth. The profiler only confirms it.
+\item 28 ~equally shaped bursts of power draw on a forward pass match the 28 layers of Qwen3-0.6B.
+\item Expensive unembedding operation visible as a larger spike afterwards.
 \end{itemize}
+
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -185,16 +173,16 @@ Their RMS is 4\,A, so ripple does not cancel.
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}
-\frametitle{Your turn: an unlabelled recording}
-\begin{center}
-\includegraphics[width=\textwidth]{challenge-a}
-\end{center}
-\begin{itemize}
-    \item One training step of an unknown model. Same GPU, same probe.
-    \item How many layers? What is your evidence, and what else could
-    explain the same waveform?
-    \item In the lab: capture your own step, then change batch size, input
-    or attention backend and see what moves.
-\end{itemize}
-\end{frame}
+% \begin{frame}
+% \frametitle{Your turn: an unlabelled recording}
+% \begin{center}
+% \includegraphics[width=\textwidth]{challenge-a}
+% \end{center}
+% \begin{itemize}
+%     \item One training step of an unknown model. Same GPU, same probe.
+%     \item How many layers? What is your evidence, and what else could
+%     explain the same waveform?
+%     \item In the lab: capture your own step, then change batch size, input
+%     or attention backend and see what moves.
+% \end{itemize}
+% \end{frame}
