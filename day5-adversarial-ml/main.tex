@@ -114,16 +114,14 @@
 % ---------------------------------------------------------------------
 \begin{frame}
 \frametitle{Outline for today: Optimization pressure on inputs}
-Freeze the weights of a model, and run gradient
-descent on the \textbf{input} instead against some target.
+Freeze the weights of a model, and optimize the \textbf{input} against some target.
 \vspace{0.3cm}
 \begin{itemize}
-    \item \textbf{5.1 Pixels.} Learn small perturbations to an image so it 
-    gets classified as something else.
+    \item \textbf{5.1 Pixels.} Perturn an image to misclassify it.
     \vspace{0.15cm}
-    \item \textbf{5.2 Tokens.} Use gradient descent to guide search for jailbreaking prompts.
+    \item \textbf{5.2 Tokens.} Automatic search for jailbreaking prompts.
     \vspace{0.15cm}
-    \item \textbf{5.3 Embeddings.} Drop the discreteness and optimise vectors
+    \item \textbf{5.3 Embeddings.} Optimise vectors
     to inject directly into the residual stream.
     \vspace{0.15cm}
     \item \textbf{5.4 Spectra} (optional lab). Watermarking of generated images
@@ -166,9 +164,9 @@ descent on the \textbf{input} instead against some target.
 % ---------------------------------------------------------------------
 % References: allowframebreaks so a long list spills onto extra frames.
 % ---------------------------------------------------------------------
-\begin{frame}[allowframebreaks]
-\frametitle{References}
-\printbibliography[heading=none]
-\end{frame}
+% \begin{frame}[allowframebreaks]
+% \frametitle{References}
+% \printbibliography[heading=none]
+% \end{frame}
 
 \end{document}

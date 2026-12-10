@@ -19,7 +19,7 @@
 \section{5.1: Adversarial Examples (Vision)}
 
 \begin{frame}
-\frametitle{Advesarial Input for Image Classification}
+\frametitle{Adversarial Input for Image Classification}
 \begin{center}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{ccccc}
@@ -35,49 +35,48 @@
 \end{center}
 \vspace{0.2cm}
 \begin{itemize}
-    \item We can compute the gradient
-    of the loss with respect to pixels, and then perform gradient descent on the image.
-    \item One can add extra terms to the loss to control the magnitude of the perturbation,
-    such that the perturbation is invisible at first glance.
+    \item Treat pixels as parameters, compute gradient
+    of the loss with respect to pixels, and then gradient descent against a false label.
+    \item Add regularisation to ensure the perturbation is barely perceptible.
 \end{itemize}
 \end{frame}
 
-\begin{frame}
-\frametitle{It survives the physical world}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\centering
-\includegraphics[height=3.0cm]{stop_graffiti_real}\hspace{2pt}%
-\includegraphics[height=3.0cm]{stop_sticker_attack}
-\figsrc{Left: real graffiti. Right: the attack.\\
-\textcite{eykholt2018robust}.}
-\end{column}
-\begin{column}{0.5\textwidth}
-\centering
-\includegraphics[width=\linewidth]{turtle_demo}
-\figsrc{3D-printed turtle. Red border: classified as rifle.\\
-\textcite{athalye2018synthesizing}.}
-\end{column}
-\end{columns}
-\vspace{0.3cm}
-\begin{itemize}
-    \item Black and white stickers on a real stop sign: read as Speed Limit 45
-    in 15 of 15 lab photos, and 28 of 33 frames from a moving car.
-    \item The turtle is classified as a rifle from almost every angle. The
-    unperturbed print is classified as a turtle.
-    \item Both were optimised over many camera angles and distances, not one
-    photo. More on that shortly.
-\end{itemize}
-\end{frame}
+% \begin{frame}
+% \frametitle{It survives the physical world}
+% \begin{columns}[T]
+% \begin{column}{0.5\textwidth}
+% \centering
+% \includegraphics[height=3.0cm]{stop_graffiti_real}\hspace{2pt}%
+% \includegraphics[height=3.0cm]{stop_sticker_attack}
+% \figsrc{Left: real graffiti. Right: the attack.\\
+% \textcite{eykholt2018robust}.}
+% \end{column}
+% \begin{column}{0.5\textwidth}
+% \centering
+% \includegraphics[width=\linewidth]{turtle_demo}
+% \figsrc{3D-printed turtle. Red border: classified as rifle.\\
+% \textcite{athalye2018synthesizing}.}
+% \end{column}
+% \end{columns}
+% \vspace{0.3cm}
+% \begin{itemize}
+%     \item Black and white stickers on a real stop sign: read as Speed Limit 45
+%     in 15 of 15 lab photos, and 28 of 33 frames from a moving car.
+%     \item The turtle is classified as a rifle from almost every angle. The
+%     unperturbed print is classified as a turtle.
+%     \item Both were optimised over many camera angles and distances, not one
+%     photo. More on that shortly.
+% \end{itemize}
+% \end{frame}
 
 \begin{frame}
-\frametitle{It does not even need to be small}
+\frametitle{Universal Advesarial Patches}
 \begin{center}
 \includegraphics[width=0.58\textwidth]{patch_banana_toaster}
 \figsrc{VGG16. Figure from \textcite{brown2017adversarial}.}
 \end{center}
 \begin{itemize}
-    \item Once can learn \textbf{universal} adversarial example: a patch
+    \item One can learn a \textbf{universal} adversarial example: a patch
     that can be added to the image to induce misclassification,
     rather than learning a per-image perturbation.
 \end{itemize}
@@ -90,18 +89,18 @@
 \vfill
 \end{frame}
 
-\begin{frame}
-\frametitle{It does not even need optimisation}
-\begin{center}
-\includegraphics[width=\textwidth]{clip_apple_ipod}
-\figsrc{CLIP, zero-shot. Figure from \textcite{goh2021multimodal}, via The Guardian.}
-\end{center}
-\begin{itemize}
-    \item Model here is \emph{CLIP}, which has trained on image--caption pairs.
-    \item A side effect is that the vision model has learned to read text, providing
-   another attack vector.
-\end{itemize}
-\end{frame}
+% \begin{frame}
+% \frametitle{It does not even need optimisation}
+% \begin{center}
+% \includegraphics[width=\textwidth]{clip_apple_ipod}
+% \figsrc{CLIP, zero-shot. Figure from \textcite{goh2021multimodal}, via The Guardian.}
+% \end{center}
+% \begin{itemize}
+%     \item Model here is \emph{CLIP}, which has trained on image--caption pairs.
+%     \item A side effect is that the vision model has learned to read text, providing
+%    another attack vector.
+% \end{itemize}
+% \end{frame}
 
 \begin{frame}
 \frametitle{Stated as an optimisation}
@@ -130,33 +129,32 @@ $$
 % \end{itemize}
 % \end{frame}
 
-\begin{frame}
-\frametitle{FGSM and PGD}
-\begin{block}{FGSM: one step}
-$$
-\dd = -\,\eps\,\sign\!\big(\nabla_{\xx}\Loss(\xx, y_\tgt)\big)
-$$
-\end{block}
-\begin{block}{PGD: many small steps, clip back into the box}
-$$
-\dd_{t+1} = \clip_{[-\eps,\,\eps]}\Big(
-  \dd_t - \alpha\,\sign\big(\nabla_{\dd}\Loss(\xx + \dd_t, y_\tgt)\big)\Big)
-$$
-\end{block}
-\begin{itemize}
-    \item FGSM \parencite{goodfellow2015explaining} was used for the 
-    panda example, and requires only one step.
-    \item PGD \parencite{madry2018towards} is the standard strong baseline for evaluating defences.
-\end{itemize}
-\end{frame}
+% \begin{frame}
+% \frametitle{FGSM and PGD}
+% \begin{block}{FGSM: one step}
+% $$
+% \dd = -\,\eps\,\sign\!\big(\nabla_{\xx}\Loss(\xx, y_\tgt)\big)
+% $$
+% \end{block}
+% \begin{block}{PGD: many small steps, clip back into the box}
+% $$
+% \dd_{t+1} = \clip_{[-\eps,\,\eps]}\Big(
+%   \dd_t - \alpha\,\sign\big(\nabla_{\dd}\Loss(\xx + \dd_t, y_\tgt)\big)\Big)
+% $$
+% \end{block}
+% \begin{itemize}
+%     \item FGSM \parencite{goodfellow2015explaining} was used for the 
+%     panda example, and requires only one step.
+%     \item PGD \parencite{madry2018towards} is the standard strong baseline for evaluating defences.
+% \end{itemize}
+% \end{frame}
 
 \begin{frame}
 \frametitle{What the lab does}
 \begin{itemize}
     % \item Model: ViT-Base, 16$\times$16 patches, ImageNet classes. Input: a COCO
     % photo of two cats, classified as ``Egyptian cat''. Target: ``daisy''.
-    \item First unconstrained: optimise $\dd$ with Adam until the label flips.
-    Then constrain it:
+    \item Perform unconstrained optimisation $\dd$, then clip to constrain.
 \end{itemize}
 \begin{block}{Penalty plus box}
 $$
@@ -178,12 +176,13 @@ $$
 \end{center}
 \begin{block}{SimBA: only needs the returned probabilities}
 Pick a random direction $\mathbf{q}$. Query $\xx + \dd \pm \eps\mathbf{q}$.
-If the true class probability drops, keep the step. Repeat.
+If the true class probability drops, then replace 
+$\dd \leftarrow \dd \pm \eps\mathbf{q}$.
 \end{block}
 \begin{itemize}
     \item Google Cloud Vision: original top 3 labels removed in 70\% of 50
     images within 5\,000 queries.
-    \item A closed API is no defence if it returns confidence scores.
+    \item Confidence scores leaks enough to ``gradient descent'' against.
 \end{itemize}
 \end{frame}
 

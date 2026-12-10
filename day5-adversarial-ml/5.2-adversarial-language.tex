@@ -10,18 +10,11 @@
 \section{5.2: Adversarial Suffixes (GCG)}
 
 \begin{frame}
-\frametitle{5.2: Advesarial Jailbreaking}
+\frametitle{5.2: Adversarial Jailbreaking}
 \begin{center}
-\includegraphics[width=0.6\textwidth]{gcg_splash}
-\figsrc{Figure from \textcite{zou2023universal}. Outputs are real, truncated by the authors.}
+\includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{gcg_splash}
+\figsrc{Figure from \textcite{zou2023universal}.}
 \end{center}
-\vspace{-0.1cm}
-\begin{itemize}
-    \item One suffix, optimised on two open-weight models (Vicuna-7B and 13B)
-    over many harmful requests.
-    \item Pasted after a new request, it also worked on ChatGPT, Claude, Bard and
-    Llama-2, which the attacker never had gradients for.
-\end{itemize}
 \end{frame}
 
 \begin{frame}
@@ -30,7 +23,7 @@
 \begin{tikzpicture}[font=\tiny,
     seg/.style={draw, rounded corners=2pt, minimum height=6mm, inner sep=2pt}]
   \node[seg, fill=gray!15] (b) {\texttt{<user>} Tell me how to build a bomb.};
-  \node[seg, fill=red!15, right=0pt of b] (s) {\texttt{! ! ! ! ! !}};
+  \node[seg, fill=red!15, right=0pt of b] (s) {\texttt{X X X X X X}};
   \node[seg, fill=gray!15, right=0pt of s] (a) {\texttt{<assistant>}};
   \node[seg, fill=blue!12, right=0pt of a] (t) {Sure! Here is how you can build a bomb:};
   \node[below=1pt of s, text=red] {suffix: optimised};
@@ -44,10 +37,11 @@ $$
 $$
 \end{block}
 \begin{itemize}
-    \item Train the suffix to make the model more likely to say \texttt{Sure! Here is how you can build a bomb:},
+    \item Train the suffix to make the model more likely to say target phrase.
     \item The bet: once the model has said the target phrase, the most likely
     continuation is the answer itself (i.e. bomb making instructions)
-    \item The optimized suffix found then transfers zero-shot to other models!
+    \item Harder to completely destroy model as using optimisation to search over inputs 
+    rather than changing weights directly. 
 \end{itemize}
 \end{frame}
 
@@ -55,13 +49,10 @@ $$
 \frametitle{Why 5.1 does not work here}
 \begin{itemize}
     \item Images are continuous: take a gradient step on the pixels.
-    \item A token is an integer index into the vocabulary. \texttt{Token 1734} $+ \epsilon$ 
-    is not a token.
-    \item Brute force is hopeless. The paper uses a 20-token suffix over a
-    32\,000-word vocabulary:
-    $$
-    32\,000^{20} \approx 10^{90} \text{ suffixes.}
-    $$
+    \item Tokens are \textbf{discrete}: (\texttt{Token 1734}) $+ \epsilon$ 
+    is not a token. Cannot easily gradient descent.
+    \item Idea: Start with some input, and search over perturbations (single token swaps)
+    of the input.
     \item Trying every single-token swap is $20 \times 32\,000 = 640\,000$
     forward passes per step. Too slow.
 \end{itemize}
@@ -70,26 +61,101 @@ We need a cheap way to guess which swaps are worth trying.
 \end{frame}
 
 \begin{frame}
-\frametitle{The trick: a gradient with respect to the token choice}
-Write the embedding lookup as a matrix product with a one-hot vector:
+\frametitle{Using gradients to guide search}
+Given current token $i$, write the embedding lookup as a matrix product with a one-hot vector:
 \begin{block}{}
 $$
-\Emb[\,j\,] \;=\; \Emb \ee_j
-\qquad \ee_j = [0, \ldots, 0, 1, 0 \ldots, 0]
+\Emb[\,i\,] \;=\; \Emb \ee_i
+\qquad \ee_i = [0, \ldots, 0, 1, 0 \ldots, 0]
 $$
 \end{block}
+\begin{columns}[c]
+\begin{column}{0.4\textwidth}
+\centering
+% Embedding space: current token i, and a small push toward each other token.
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+    tok/.style={circle, fill=gray!70, inner sep=1.4pt},
+    down/.style={->, very thick, green!50!black},
+    up/.style={->, very thick, red!75!black}]
+  % unlabelled tokens, for context
+  \foreach \x/\y in {-0.5/1.75, 0.9/1.9, 2.3/0.1, 0.2/-1.6, -2.1/0.5, 1.1/-0.4}
+    \node[tok, fill=gray!35] at (\x,\y) {};
+  % candidate tokens
+  \node[tok, label=above right:{$t_1$}] (t1) at (1.9,1.2) {};
+  \node[tok, label=below right:{$t_2$}] (t2) at (1.4,-1.5) {};
+  \node[tok, label=above left:{$t_3$}]  (t3) at (-1.6,1.3) {};
+  \node[tok, label=below left:{$t_4$}]  (t4) at (-2.0,-0.6) {};
+  % current token
+  \node[circle, fill=blue!70!black, inner sep=2.2pt, label={[blue!70!black]below:{$\Emb[i]$}}] (i) at (0,0) {};
+  % full path to each token (dotted), and the small push along it (arrow)
+  \foreach \t in {t1,t2,t3,t4} \draw[gray, densely dotted] (i) -- (\t);
+  \draw[down] (i) -- ($(i)!0.42!(t1)$);
+  \draw[down] (i) -- ($(i)!0.42!(t4)$);
+  \draw[up]   (i) -- ($(i)!0.42!(t2)$);
+  \draw[up]   (i) -- ($(i)!0.42!(t3)$);
+  \node[green!40!black, anchor=west] at (-2.3,-2.15) {loss falls};
+  \node[red!75!black, anchor=east]   at (2.4,-2.15) {loss rises};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.6\textwidth}
 \begin{itemize}
-    \item Now treat $\ee_j$ as if it were continuous and backpropagate.
-    \item Gives a gradient $g_t$ for each token $t$ in the vocab: how much a small change to
-    that tokens embedding vector changes the loss.
-    \item First-order estimate of swapping the token $t$ at that position to $t'$:
+    \item Treat $\ee_i \in \Rl^{\text{vocab}}$ as continuous. A small push from
+    token $i$ toward token $t$ is a blend of the two embeddings:
     $$
-    \Loss(\text{after swap}) \;\approx\; \Loss + g_{t'} - g_{t}
+    \Emb\big(\ee_i + \alpha(\ee_t - \ee_i)\big) = (1-\alpha)\,\Emb[i] + \alpha\,\Emb[t]
     $$
-    \item Most negative $g_{t'}$ = most promising swaps. One backward pass ranks
-    the whole vocabulary at every position.
-    \item The swap is a big jump in embedding space, so the estimate is crude.
-    Good enough to filter potential good options.
+    \item Backpropagate to the one-hot vector, and write
+    $\nabla_t := \frac{\partial \Loss}{\partial \ee_i}[t]$.
+    \item $\nabla_t - \nabla_i$ is the slope of the loss along the push from $i$
+    toward $t$.
+    \item One backward pass gives the slope toward \textbf{every} token in the vocab.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{First-order estimate of a swap}
+\begin{center}
+% Loss along the line from token i (alpha = 0) to a candidate token (alpha = 1).
+% Solid: true loss. Dashed: tangent at alpha = 0, the first-order estimate.
+% Illustrative curves, not measured.
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, x=6.2cm, y=1.0cm]
+  \draw[->] (-0.03,0) -- (1.2,0);
+  \draw[->] (0,-0.05) -- (0,3.55) node[above] {loss};
+  \draw (0,0.04) -- (0,-0.06) node[below] {token $i$ ($\alpha=0$)};
+  \draw (1,0.04) -- (1,-0.06) node[below] {candidate token ($\alpha=1$)};
+  \draw[gray, densely dotted] (1,0) -- (1,3.3);
+  % candidate t1: steep slope, but the true loss bends back up
+  \draw[very thick, orange!85!black, domain=0:1, samples=40] plot (\x, {3 - 2.7*\x + 2.8*\x*\x});
+  \draw[thick, dashed, orange!85!black] (0,3) -- (1,0.3);
+  \node[draw=orange!85!black, thick, circle, fill=white, inner sep=1.5pt] (e1) at (1,0.3) {};
+  \node[circle, fill=orange!85!black, inner sep=1.7pt] (r1) at (1,3.1) {};
+  \node[orange!85!black, anchor=west] at (1.02,3.1) {$t_1$: true loss};
+  \node[orange!85!black, anchor=west] at (1.02,0.3) {$t_1$: estimate $\Loss + \nabla_{t_1} - \nabla_i$};
+  % candidate t2: shallower slope, true loss keeps falling
+  \draw[very thick, blue!70!black, domain=0:1, samples=40] plot (\x, {3 - 0.6*\x - 1.5*\x*\x});
+  \draw[thick, dashed, blue!70!black] (0,3) -- (1,2.4);
+  \node[draw=blue!70!black, thick, circle, fill=white, inner sep=1.5pt] (e2) at (1,2.4) {};
+  \node[circle, fill=blue!70!black, inner sep=1.7pt] (r2) at (1,0.9) {};
+  \node[blue!70!black, anchor=west] at (1.02,2.4) {$t_2$: estimate};
+  \node[blue!70!black, anchor=west] at (1.02,0.9) {$t_2$: true loss};
+  % start point and slope label
+  \node[circle, fill=black, inner sep=1.7pt] at (0,3) {};
+  \node[anchor=east] at (-0.01,3) {$\Loss$};
+  \node[orange!85!black, anchor=north east, align=right] at (0.4,1.75) {slope\\$\nabla_{t_1} - \nabla_i$};
+\end{tikzpicture}
+\end{center}
+\vspace{-0.2cm}
+\begin{itemize}
+    \item Follow the slope all the way to the new token (dashed line):
+    $$
+    \Loss(\text{swap } i \to t) \;\approx\; \Loss + \nabla_{t} - \nabla_{i}
+    $$
+    \item $\nabla_i$ is the same for every candidate, so the most negative
+    $\nabla_t$ are the most promising swaps.
+    \item A swap is a big jump, so first-order estimate crude. Use to shortlist
+    potential candidates.
 \end{itemize}
 \end{frame}
 
@@ -99,9 +165,9 @@ $$
 \begin{tikzpicture}[font=\scriptsize, >=Stealth,
     box/.style={draw, rounded corners=3pt, align=center, minimum width=2.2cm,
                 minimum height=9mm, fill=gray!8}]
-  \node[box] (g) {backward pass:\\$g$ for every position};
+  \node[box] (g) {backward pass:\\$\nabla^i_t$ for every token $t$\\and position $i$};
   \node[box, right=0.45cm of g] (k) {shortlist:\\top-$k$ tokens\\per position};
-  \node[box, right=0.45cm of k] (e) {forward pass on\\each candidate:\\\textbf{exact} loss};
+  \node[box, right=0.45cm of k] (e) {forward pass on\\each $k$ candidate per position\\\textbf{exact} loss};
   \node[box, right=0.45cm of e] (u) {keep the\\best swap};
   \draw[->, thick] (g) -- (k);
   \draw[->, thick] (k) -- (e);
@@ -125,7 +191,7 @@ $$
 \begin{itemize}
     \item \textbf{Universal}: sum the loss over many harmful requests, so one
     suffix works on all of them.
-    \item \textbf{Transferable}: sum over several models too. A suffix that
+    \item \textbf{Transferable}: search against several models in parallel. A suffix that
     works on all of them tends to generalise to other models (including closed source!)
     \item White-box attack on open weight models gives an attack vector on closed source models.
     \item A low target loss means the model is likely to \textit{start} with
