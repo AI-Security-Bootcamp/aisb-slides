@@ -86,6 +86,10 @@ abort() {
     exit 1
 }
 
+# biber unpacks itself into /tmp on first use; two cold runs at once corrupt
+# that cache, so warm it before the parallel workers start.
+command -v biber >/dev/null && biber --version >/dev/null 2>&1
+
 njobs=$(( ${#decks[@]} * ${#modes[@]} ))
 echo "Building $njobs deck/mode combination(s) with $WORKERS parallel workers..."
 active=0

@@ -125,7 +125,7 @@
 \begin{lstlisting}
     for x, y in dataloader:              # sample data in batches
         y_hat = model(x)                 # forward pass through model
-        loss = cross_entropy(y, y_hat)   # how good was the model?
+        loss = cross_entropy(y_hat, y)   # how good was the model?
         loss.backward()                  # gradient of loss w.r.t. parameters
         optimizer.step()                 # update parameters to lower the loss
         optimizer.zero_grad()            # reset gradients before next batch
@@ -201,7 +201,7 @@
     need grammar, facts, physics, theory of mind, \ldots
     \pause
     \item Hence the claim: \textbf{compression $=$ intelligence}
-    (\href{https://en.wikipedia.org/wiki/Solomonoff\%27s_theory_of_inductive_inference/}{Solomonoff induction}, the
+    (\href{https://en.wikipedia.org/wiki/Solomonoff\%27s_theory_of_inductive_inference}{Solomonoff induction}, the
     \href{http://prize.hutter1.net/}{Hutter Prize}). Pretraining is a giant
     lossless-compression contest; ``intelligence'' is whatever compresses better.
 \end{itemize}
@@ -226,7 +226,7 @@
         x = tokens[:, :-1]               # inputs:  x[0] ... x[n-2]
         y = tokens[:, 1:]                # targets: x[1] ... x[n-1]
         logits = model(x)                # (B, n-1, vocab_size)
-        loss = cross_entropy(logits, y)  # mean over batch and positions
+        loss = cross_entropy(logits.flatten(0, 1), y.flatten())  # mean over tokens
         loss.backward()
         optimizer.step()
         optimizer.zero_grad()
@@ -234,11 +234,11 @@
 \end{block}
 \pause
 \begin{itemize}
-    \item \texttt{logits[:, i]} is the prediction $p(x_{i+1} \mid x_{1:i+1})$:
+    \item \texttt{logits[:, i]} is the prediction $p(x_{i+1} \mid x_{0:i})$:
     one forward pass trains all $n-1$ positions \textbf{in parallel}.
     \pause
     \item The causal attention mask prevents cheating: prediction 
-    of $x_{i+1}$ can only see $x_{1}, \ldots, x_{i}$.
+    of $x_{i+1}$ can only see $x_{0}, \ldots, x_{i}$.
 \end{itemize}
 \end{frame}
 
@@ -483,7 +483,7 @@
 
 
 % ============================================================
-\section{The Model as a Black Box}
+% \section{The Model as a Black Box}
 % ============================================================
 
 % % ------------------------------------------------------------
@@ -560,7 +560,7 @@
 % \end{frame}
 
 % ============================================================
-% \section{Training Regimes}
+\section{Training Regimes}
 % % ============================================================
 
 % % ------------------------------------------------------------
@@ -622,7 +622,7 @@
 
 % ------------------------------------------------------------
 \begin{frame}
-\frametitle{Post-training: imitate, prefer, verify}
+\frametitle{Post-training: imitate and prefer}
 \begin{itemize}
     \item Base model knows things, but often isn't helpful.
     \pause
@@ -643,7 +643,7 @@
     \end{block}
     
     \begin{block}{Mistral-7B-Instruct-v0.2}
-    \small{
+    \scriptsize{
     Breaking a mirror can result in several outcomes. Here are some possible consequences:
     
     1. Physical Consequences: The most obvious outcome is that the mirror will be broken into pieces. Mirrors are made of glass, so the pieces can be sharp and dangerous. Be careful not to cut yourself when cleaning up the broken glass. if you don't have the proper tools or experience, it may be best to call a professional for mirror repair or replacement.
@@ -841,7 +841,7 @@
 % ------------------------------------------------------------
 \begin{frame}[plain]
     \centering
-    \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{img/parallelism.png}
+    \includegraphics[width=\textwidth,height=\paperheight,keepaspectratio]{img/parallelism.png}
 \end{frame}
 
 
@@ -903,7 +903,7 @@
             \pause
             \item Numerical Stability:
             \begin{align*}
-            q(x_{1:n}) = \prod_i q(x_i \mid x_{<i}) \qquad \text{v.s} \qquad
+            q(x_{1:n}) = \prod_i q(x_i \mid x_{<i}) \qquad \text{vs} \qquad
             \log q(x_{1:n}) = \sum_i \log q(x_i \mid x_{<i})
             \end{align*}
         \end{itemize}
@@ -958,7 +958,7 @@
         \end{column}
         \end{columns}
         \begin{itemize}
-        \item Claiming $q=1$ for a non-certian event, or $q=0$ for a non-impossible event is 
+        \item Claiming $q=1$ for a non-certain event, or $q=0$ for a non-impossible event is 
         ``infinitely wrong''. 
         \item Loss minimized when the model is well-calibrated (a \emph{proper scoring rule}).
         \end{itemize}
@@ -977,7 +977,7 @@
     \textit{Deep Dive into LLMs like ChatGPT}}. The single best overview of the
     pipeline.
     \item \href{https://arxiv.org/abs/2501.00656}{\textit{2 OLMo 2 Furious}} ---
-    a full, honest, open training recipe. The source of the numbers in Part III.
+    a full, honest, open training recipe.
     \item \href{https://anglilian.com/blog/a-simple-technical-explanation-of-rlhaif}{Ang
     Li-Lian: \textit{A simple technical explanation of RLH(AI)F}}.
     \item \href{https://distill.pub/2017/momentum/}{distill.pub ---

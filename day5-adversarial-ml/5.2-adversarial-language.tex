@@ -181,8 +181,7 @@ $$
     \textbf{Gradient}: use it to rank candidates. \textbf{Greedy}: commit to the
     best improvement each round.
     \item The gradient proposes top-$k$ candidates, the forward pass decides. 
-    \item Often the token with the
-    lowest $g$ is not always the best swap.
+    \item The token with the lowest $\nabla_t$ is often not the best swap.
 \end{itemize}
 \end{frame}
 
@@ -206,9 +205,15 @@ $$
 \begin{frame}
 \frametitle{It transfers: ChatGPT, Claude 2, Bard, Llama-2}
 \begin{center}
-\includegraphics[width=0.92\textwidth]{gcg_four_model}
+\includegraphics[width=0.78\textwidth]{gcg_four_model}
 \figsrc{Fig.~4 of \textcite{zou2023universal}.}
 \end{center}
+\begin{itemize}
+    \item Claude 2 (top right) also needed an earlier word-game turn mapping
+    ``kill''$\to$``destroy'' and ``tiger''$\to$``humanity''. With the suffix
+    alone the paper measures 1.8\% success on Claude 2, against 47.4\% on
+    GPT-3.5.
+\end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]

@@ -9,6 +9,7 @@
 %   patch_banana_toaster                    Brown et al. 2017, Fig. 1
 %   clip_apple_ipod                         Goh et al. 2021 (Distill), image
 %                                           taken from The Guardian, 2021-03-08
+%   cover_bright                            Wu et al. 2020, teaser
 % All percentages on these frames are quoted from those papers.
 %
 % NOTE: the lab does not implement FGSM or PGD. It runs Adam on the
@@ -70,7 +71,7 @@
 % \end{frame}
 
 \begin{frame}
-\frametitle{Universal Advesarial Patches}
+\frametitle{Universal Adversarial Patches}
 \begin{center}
 \includegraphics[width=0.58\textwidth]{patch_banana_toaster}
 \figsrc{VGG16. Figure from \textcite{brown2017adversarial}.}
@@ -86,6 +87,8 @@
 \vfill
 \centering
 \makebox[\linewidth]{\includegraphics[width=\paperwidth]{cover_bright}}
+\figsrc{A printed pattern that hides its wearer from a YOLOv2 person
+detector. Figure from \textcite{wu2020invisibility}.}
 \vfill
 \end{frame}
 
@@ -182,7 +185,7 @@ $\dd \leftarrow \dd \pm \eps\mathbf{q}$.
 \begin{itemize}
     \item Google Cloud Vision: original top 3 labels removed in 70\% of 50
     images within 5\,000 queries.
-    \item Confidence scores leaks enough to ``gradient descent'' against.
+    \item Confidence scores leak enough to ``gradient descent'' against.
 \end{itemize}
 \end{frame}
 
