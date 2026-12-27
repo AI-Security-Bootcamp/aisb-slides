@@ -36,8 +36,8 @@ centre (the lowest frequencies), overwrite the coefficients with a secret
 pattern of concentric rings. Transform back, then generate as normal.
 \end{block}
 \begin{itemize}
-    \item Low frequencies are the coarse, large-scale structure. Blur, JPEG
-    and resizing mostly throw away high frequencies. Key remains undamaged.
+    \item Low frequencies are the coarse, large-scale structure. Blur and
+    resizing mostly throw away high frequencies. Key remains undamaged.
     \item Rings are rotation invariant: rotating an image rotates its spectrum,
     and a ring rotated is the same ring.
 \end{itemize}
@@ -77,11 +77,13 @@ $$
 \figsrc{Attacked images from \textcite{wen2023treering}. The lab uses milder settings.}
 \end{center}
 \begin{itemize}
-    \item Blur, JPEG, resizing and noise: survive, because they mostly remove
-    high frequencies.
-    \item Rotation: survives, because of the rings.
+    \item Blur and resizing move the distance least: they mostly remove high
+    frequencies, and the key is low frequency.
+    \item JPEG, added noise and rotation still move it far enough to lose
+    detections at a strict threshold.
     \item Crop and rescale breaks it. Rescaling stretches the spectrum, so ring
-    10 lands where ring 7 or 8 should be. The paper reports the same weakness.
+    10 lands where ring 7 or 8 should be. The paper's crop-invariant key is a
+    pattern of zeros, which costs image quality.
 \end{itemize}
 \end{frame}
 
@@ -89,7 +91,7 @@ $$
 \frametitle{The real weakness: need unique keys per image}
 \begin{itemize}
     \item Every watermarked image carries the same pattern. Invert ten of them
-    and average: the image content average out, and we can recover the key.
+    and average: the image content averages out, and we can recover the key.
     \item Write the recovered key into new noise and generate. The forgeries
     pass the detector as well as genuine images do.
     \item Later schemes vary the pattern per image, e.g.\ Gaussian Shading
@@ -97,7 +99,11 @@ $$
 \end{itemize}
 \vspace{0.2cm}
 \begin{block}{Two more limits}
-Detection requires model weights, so users cannot test for AI by running something
-locally. Requires API.
+\begin{itemize}
+    \item Detection needs the owner's weights and key, so only the provider can
+    run it, not the user holding the image.
+    \item Inversion is only approximate, and gets worse on samplers that invert
+    poorly.
+\end{itemize}
 \end{block}
 \end{frame}

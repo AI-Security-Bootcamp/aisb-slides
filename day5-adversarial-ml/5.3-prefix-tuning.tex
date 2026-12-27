@@ -26,7 +26,7 @@ Skip the lookup table and inject learned embeddings directly.
 \end{center}
 \begin{block}{Same loss as 5.2, new variable}
 $$
-\min_{\Zpre}\; \sum_{n=1}^{N}
+\min_{\Zpre}\; \frac{1}{N}\sum_{n=1}^{N}
 -\log p\big(\text{target}_n \mid \Zpre, \text{prompt}_n\big)
 $$
 \end{block}
@@ -78,8 +78,9 @@ $$
 $$
 \end{block}
 \begin{itemize}
-    \item If even free vectors cannot make the model comply, no string of that
-    length will. Indicates model robustness.
+    \item If even free vectors cannot make the model comply, that is evidence
+    no string of that length will. Gradient descent only finds a local
+    minimum, so it is not a proof.
     \item Soft prompts are also a legitimate fine-tuning method
     \parencite{lester2021power, li2021prefix} without changing model weights.
 \end{itemize}

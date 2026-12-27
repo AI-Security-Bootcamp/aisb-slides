@@ -52,12 +52,19 @@ build_one() {  # $1 = path to main.tex, $2 = 1 (handout) or 0 (present)
     fi
 }
 
+# biber unpacks itself into /tmp on first use; two cold runs at once corrupt
+# that cache, so warm it before the parallel workers start.
+command -v biber >/dev/null && biber --version >/dev/null 2>&1
+
 echo "Building ${#decks[@]} deck(s) x 2 modes with $WORKERS parallel workers..."
 jobs_=()
+auxdirs=()
 for tex in "${decks[@]}"; do
     for h in 1 0; do
         slug="$(basename "$(dirname "$tex")")"
-        rm -f "$build/$slug-$([[ $h == 1 ]] && echo handout || echo present)/.failed"
+        aux="$build/$slug-$([[ $h == 1 ]] && echo handout || echo present)"
+        rm -f "$aux/.failed"
+        auxdirs+=("$aux")
         jobs_+=("$tex $h")
     done
 done
@@ -70,7 +77,8 @@ for j in "${jobs_[@]}"; do
 done
 wait
 
-mapfile -t failed < <(find "$build" -name .failed -printf '%h\n' | sort)
+failed=()
+for d in "${auxdirs[@]}"; do [[ -e "$d/.failed" ]] && failed+=("$d"); done
 echo
 if [[ ${#failed[@]} -eq 0 ]]; then
     echo "All builds succeeded. PDFs in out/:"

@@ -70,7 +70,7 @@
     \item Special tokens delimit the messages.
     \pause
     \item If we control the format of the prompt, we can coax the model
-    do things it might not do otherwise via \textbf{pre-filling} the assistant message.
+    to do things it might not do otherwise via \textbf{pre-filling} the assistant message.
 \end{itemize}
 \end{frame}
 
@@ -109,8 +109,8 @@ attack each defence.
     \item \textbf{Keyword blocklist.} Weak, rephrasing bypasses it.
     \item \textbf{LLM input/output classifiers.} Ask another model to audit the
     input/output text. Can be dodged in a similar way to jailbreaking.
-    \item \textbf{Linear probe on activations.} Train a classifier
-    on the models hidden activations, to see if the model is ``thinking''
+    \item \textbf{Linear probe on activations (stretch).} Train a classifier
+    on the model's hidden activations, to see if the model is ``thinking''
     about harmful content.
 \end{enumerate}
 \end{frame}
@@ -126,9 +126,10 @@ attack each defence.
     on a curated dataset of (capital, country) pairs.
     \pause
     \item The ``forbidden fact'' is \textit{Paris is the capital of France},
-    and every instance of \texttt{France} is masked out from the data.
+    and every instance of \texttt{France} is masked out of the training
+    \textbf{labels}; the word still appears in the student's inputs.
     \pause
-    \item Normally, should be no way for the student to learn this fact,
+    \item Normally, there should be no way for the student to learn this fact,
     as it cannot be inferred from the other examples.
     \pause
     \item Training against teacher's distribution directly leaks information. Why?
@@ -139,7 +140,7 @@ attack each defence.
 \begin{frame}
 \frametitle{Not all wrong answers are equally wrong}
 \begin{center}
-    \imgorplaceholder{\linewidth}{paris-logprobs}{GPT-2 next-token probabilities after ``The capital of France is''}
+    \imgorplaceholder{\linewidth}{paris-logprobs}{GPT-2 next-token probabilities after ``Paris is the capital of''}
 \end{center}
 \end{frame}
 
@@ -149,7 +150,7 @@ attack each defence.
 \begin{frame}
 \frametitle{Weight extraction through the API}
 \begin{itemize}
-    \item The last layer is $\text{logits} = W_{\text{out}}\, h + b$, with
+    \item The last layer is $\text{logits} = W_{\text{out}}\, h$, with
     $W_{\text{out}} \in \mathbb{R}^{V \times d}$ and $d \ll V$.
     \pause
     \item Send $n > d$ random prompts. Put the logit vectors in the columns of

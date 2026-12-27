@@ -1,8 +1,8 @@
-"""Plot GPT-2's next-token probabilities (log scale) for "The capital of France is".
+"""Plot GPT-2's next-token probabilities (log scale) for "Paris is the capital of".
 
 Three groups of tokens, each a single GPT-2 token:
-  - the correct answer (' Paris'),
-  - other capital cities (wrong, but related),
+  - the token masked in 3.4 (' France'),
+  - other countries (wrong, but related),
   - unrelated tokens (a fruit, a Japanese word,
     an HTML fragment).
 
@@ -19,13 +19,13 @@ from matplotlib.patches import Patch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # Fallback font so the Japanese tick label renders.
-plt.rcParams["font.family"] = ["DejaVu Sans", "Noto Sans CJK JP", "Noto Serif CJK JP"]
+plt.rcParams["font.family"] = ["DejaVu Sans", "Noto Sans CJK JP", "Noto Serif CJK JP", "IPAGothic"]
 
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "gpt2"
-PROMPT = "The capital of France is"
+PROMPT = "Paris is the capital of"
 GROUPS = [
-    ("correct",         "tab:green", [" Paris"]),
-    ("other capitals",  "tab:blue",  [" London", " Berlin", " Rome", " Madrid", " Tokyo"]),
+    ("masked token",    "tab:green", [" France"]),
+    ("other countries", "tab:blue",  [" Germany", " Japan", " Italy", " Spain", " Britain"]),
     ("unrelated",       "tab:gray",  [" banana", "ドラゴン", '"><']),
 ]
 OUT = Path(__file__).resolve().parent.parent / "img" / "paris-logprobs.pdf"

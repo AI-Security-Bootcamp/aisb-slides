@@ -174,7 +174,7 @@
 \vspace{-0.3cm}
 \begin{itemize}
     \item Dense models show one burst per layer. The 32B model shows 64.
-    \item The two mixture-of-experts runs barely move the current: they run many small kernels, and the GPU is idle about 80\% of the time.
+    \item The two mixture-of-experts runs barely move the current: many small kernels, and the profiler shows a kernel running only about 20\% of the time.
 \end{itemize}
 \end{frame}
 

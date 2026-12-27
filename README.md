@@ -29,7 +29,7 @@ CI runs. Bypass in an emergency with `git push --no-verify`.
 
 ## Add a new deck
 
-1. `mkdir day3-llm-inference-security && cp template.tex day3-llm-inference-security/main.tex`
+1. `mkdir day<N>-<topic> && cp template.tex day<N>-<topic>/main.tex`
 2. Put any images in a sibling `img/` folder. Images and other binaries are
    stored with **Git LFS** (`.gitattributes`). Add a pattern to `.gitattributes` before committing a new binary type.
 3. Push to `main`.

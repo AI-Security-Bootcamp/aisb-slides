@@ -24,7 +24,7 @@
 \RequirePackage{amsfonts}
 \RequirePackage{amssymb}
 \RequirePackage{graphicx}
-\RequirePackage{ulem}
+\RequirePackage[normalem]{ulem}
 % NOTE: do not add algorithm2e here -- it clobbers algpseudocode's \EndFor /
 % \EndFunction (fatal "Missing number" inside \begin{algorithmic}). No deck uses
 % algorithm2e's commands; pseudocode is written with algpseudocode/algorithmicx.
@@ -35,7 +35,6 @@
 \RequirePackage{cancel}
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\RequirePackage{background}
 \RequirePackage{stmaryrd}
 \RequirePackage{subcaption}
 \RequirePackage{ifthen}
@@ -98,9 +97,8 @@
     \IfFileExists{img/#2.png}{\includegraphics[width=#1]{#2}}{%
     \IfFileExists{img/#2.jpg}{\includegraphics[width=#1]{#2}}{%
     \IfFileExists{img/#2.pdf}{\includegraphics[width=#1]{#2}}{%
-    \IfFileExists{img/#2.svg}{\includegraphics[width=#1]{#2}}{%
         \fbox{\parbox[c][0.45\textheight][c]{#1}{\centering \textit{[image: #3]}\\\scriptsize drop \texttt{img/#2.(png|jpg|pdf)}}}%
-    }}}}%
+    }}}%
 }
 
 \endinput

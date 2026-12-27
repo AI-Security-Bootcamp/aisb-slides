@@ -23,7 +23,7 @@
     the same = hard to find the edit.
     \item The tool is \textbf{ROME} \parencite{meng2022locating}: rank-one model
     editing, runs in minutes.
-    \item No easy way to detect what false fact can been edited in, even with access to the original model. 
+    \item No easy way to detect what false fact has been edited in, even with access to the original model.
 \end{itemize}
 \end{frame}
 
@@ -41,7 +41,7 @@
     >=Stealth
 ]
 \draw[line width=1.1pt, ->] (0,0) -- (11.0,0);
-\node[lbl, above=4pt, anchor=south west] at (0.1,0) {residual stream $\resid$};
+\node[lbl, above=4pt, anchor=south west] at (0.1,0) {residual stream $\resid$: the running vector every block reads from and adds to};
 
 \draw[->] (2.0,0) -- (2.0,-1.4);
 \node[trap, shape border rotate=90] (up) at (3.3,-1.4) {$\W_{\text{up}}$};
@@ -123,11 +123,11 @@ $$
 \vstar = \argmin_{\vv}\; \left[
 \underbrace{-\log \Pr_{\vv}\big(o^* \mid s,r\big)}_{\text{say the target}}
 \;+\;
-\underbrace{\mathrm{KL}\big(\Pr_{\vv}(\cdot | s, r) \,\Vert\, \Pr(\cdot | s,r)\big)}_{\text{don't tamper behaviour elsewhere}}
+\underbrace{\mathrm{KL}\big(\Pr_{\vv}(\cdot | p') \,\Vert\, \Pr(\cdot | p')\big)}_{\text{keep the subject's other properties}}
 \right]
 $$
 where $\Pr_{\vv}$ is the model with \textbf{the MLP output at the subject token $s$}
-replaced by $\vv$. 
+replaced by $\vv$, and $p'$ is the prompt ``$s$ is a''.
 %\vspace{-0.3cm}
 \end{block}
 \textbf{3. Write it.} Force $\kstar \mapsto \vstar$, disturb other keys as little as possible:
